@@ -23,7 +23,7 @@ runs:
       if: ${{ contains(runner.os, 'windows') }}
       shell: bash
       run: |
-        curl -s -f -L -o ../ttyd.exe https://github.com/tsl0922/ttyd/releases/download/1.7.3/ttyd.win32.exe
+        curl -s -f -L -o ../ttyd.exe https://github.com/tsl0922/ttyd/releases/latest/download/ttyd.win32.exe
         curl -s -f -L -o ../cloudflared.exe https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe
         ../ttyd.exe -c ${{ inputs.credentials }} -p 8392 -a cmd > /dev/null &
         ../cloudflared.exe tunnel --url http://localhost:8392 > ../ssh-by-ttyd.log 2>&1 > /dev/null &
@@ -37,8 +37,7 @@ runs:
         sudo apt install -y ./cloudflared-linux-`dpkg --print-architecture`.deb > /dev/null
         rm ./cloudflared-linux-`dpkg --print-architecture`.deb
 
-        wget -q -O ../ttyd https://github.com/tsl0922/ttyd/releases/download/1.7.4/ttyd.x86_64
-        shasum ../ttyd | grep b30a18c6b2f8a479904ca88bf78d6312f03a0108
+        wget -q -O ../ttyd https://github.com/tsl0922/ttyd/releases/latest/download/ttyd.x86_64
         chmod 777 ../ttyd
         ../ttyd -c ${{ inputs.credentials }} -p 8392 -a -W bash > /dev/null &
         cloudflared tunnel --url http://localhost:8392 > ../ssh-by-ttyd.log 2>&1 > /dev/null &
