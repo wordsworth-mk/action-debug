@@ -60,16 +60,20 @@ runs:
         # 定义关键句
         KEY_PHRASE="Your quick Tunnel has been created!"
 
-        # 循环检查日志文件，直到找到关键句
-        while true; do
-            # 使用 grep 搜索关键句并输出上下文行
-            if grep -rn -C 2 -- "$KEY_PHRASE" "$LOG_FILE"; then
-                break
-            else
-                # 等待一段时间后再次检查（每5秒检查一次）
-                sleep 5
+        # 最多等待 5 分钟，每 5 秒检查一次
+        for attempt in {1..60}; do
+            if [ -f "$LOG_FILE" ] && grep -rn -C 2 -- "$KEY_PHRASE" "$LOG_FILE"; then
+                exit 0
             fi
+            sleep 5
         done
+        echo "等待 Cloudflare Tunnel 连接信息超时（5 分钟）" >&2
+        if [ -f "$LOG_FILE" ]; then
+            tail -n 50 "$LOG_FILE" >&2
+        else
+            echo "未生成 Cloudflare Tunnel 日志：$LOG_FILE" >&2
+        fi
+        exit 1
 
     - name: wait for continue file to exist
       shell: bash
